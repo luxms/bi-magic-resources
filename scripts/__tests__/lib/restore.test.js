@@ -10,6 +10,23 @@ const fixture = require('./restore.fixture');
 const configArtifact = (value, content = '{title: "one"}') => ({ kind: 'config', outputs: [{path: 'topic.1/index.json', hash: hashConfig(value)}], sources: [{path: 'topic.1/index.json5', content}], entries: [] });
 const bundleArtifact = content => ({ kind: 'bundle', outputs: [{path: 'widget.js', hash: sha256(content)}], sources: [{path: 'widget.tsx', content: 'export default function Widget() { return null; }'}], entries: ['widget.tsx'] });
 
+test('pull restores an empty folder and exposes it for the next push', async t => {
+  const rootDir = await fs.mkdtemp(path.join(os.tmpdir(), 'bi-restore-'));
+  t.after(() => fs.rm(rootDir, {recursive: true, force: true}));
+  const Local = require('../../platforms/Local');
+  const SourceLocal = require('../../platforms/SourceLocal');
+  const marker = 'ds_test/new/.gitkeep';
+  await fs.mkdir(path.join(rootDir, 'dist/ds_test/new'), {recursive: true});
+  await fs.writeFile(path.join(rootDir, 'dist', marker), '');
+  await fs.writeFile(path.join(rootDir, 'dist/ds_test/.gitkeep'), '');
+  const paths = await new Local(path.join(rootDir, 'dist')).resources.enumerate('ds_test');
+  assert.deepEqual(paths, ['/' + marker]);
+  const result = await restore({rootDir, paths, log() {}});
+  assert.deepEqual(result.written, [marker]);
+  assert.equal(await fs.readFile(path.join(rootDir, 'src', marker), 'utf8'), '');
+  assert.deepEqual(await new SourceLocal(path.join(rootDir, 'src')).resources.enumerate('ds_test'), paths);
+});
+
 test('new server configs become JSON5 in .json files; semantic no-op preserves comments', async t => {
   const f = await fixture(t);
   await f.put('dist/ds_test/topic.1/index.json', '{"title":"one"}');

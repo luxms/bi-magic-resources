@@ -37,6 +37,23 @@ async function fixture(t) {
   };
   return {root, project, request, assets, events, restart};
 }
+test('local folder marker needs only metadata and can be renamed and removed by id', async t => {
+  const f = await fixture(t);
+  const url = '/api/db/ds_test.resources/';
+  const marker = {alt_id: 'a/b/.gitkeep', content_type: 'application/octet-stream'};
+  const created = await f.request(url, 'POST', JSON.stringify(marker));
+  assert.equal(created.status, 200);
+  assert.equal(created.json().content_length, 0);
+  const id = created.json().id;
+  assert.equal((await f.request(url, 'GET')).json().find(r => r.id === id).alt_id, marker.alt_id);
+  assert.equal((await f.request(url, 'POST', JSON.stringify(marker))).status, 409);
+  const renamed = await f.request(url + id, 'PUT', JSON.stringify({alt_id: 'a/new/.gitkeep'}));
+  assert.equal(renamed.status, 200);
+  assert.equal((await fs.stat(path.join(f.root, 'ds_test/a/new/.gitkeep'))).size, 0);
+  assert.equal((await f.request(url + id, 'DELETE')).status, 200);
+  await assert.rejects(fs.stat(path.join(f.root, 'ds_test/a')), {code: 'ENOENT'});
+});
+
 test('browser resource metadata POST + raw content PUT/read/rename/delete stays local and keeps stable ids', async t => {
   const f = await fixture(t);
   assert.equal((await f.request('/srv/resources/ds_test/7')).bytes.toString(), '{ malformed legacy');

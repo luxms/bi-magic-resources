@@ -32,6 +32,22 @@ async function fixture(t, files) {
     }));
   })};
 }
+test('resource folder markers survive both builds, root and config placeholders stay local', async t => {
+  const f = await fixture(t, {'.gitkeep': '', 'a/b/.gitkeep': '', 'a/empty.txt': '', 'topic.1/.gitkeep': '', '.cubes/.gitkeep': ''});
+  const dist = await f.build();
+  assert.equal(fs.statSync(path.join(dist, 'a/b/.gitkeep')).size, 0);
+  for (const name of ['.gitkeep', 'topic.1/.gitkeep', '.cubes/.gitkeep']) {
+    assert.equal(fs.existsSync(path.join(dist, name)), false);
+  }
+  assert.equal(fs.statSync(path.join(dist, 'a/empty.txt')).size, 0);
+
+  f.plugin.production = false;
+  await f.build();
+  const dev = path.join(f.root, 'dist/srv/resources/ds_test');
+  assert.equal(fs.existsSync(path.join(dev, '.gitkeep')), false);
+  assert.equal(fs.statSync(path.join(dev, 'a/b/.gitkeep')).size, 0);
+});
+
 test('configs compile and source maps retain transitive helper sources without a sidecar', async t => {
   const files = {
     'main.jsx': "import {value} from './helper.jsx'; export default value;",

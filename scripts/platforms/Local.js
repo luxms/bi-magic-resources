@@ -4,7 +4,7 @@ const path = require('path');
 const { isConfigPath } = require('../lib/config-codec');
 const utils = require('../lib/utils');
 const Platform = require('./base/Platform');
-const {normalizeResourceContent} = require('../lib/resource-content');
+const {normalizeResourceContent, isResourceFolderMarker} = require('../lib/resource-content');
 
 class Local extends Platform {
   constructor(baseDir = 'src') {
@@ -43,7 +43,11 @@ class Local extends Platform {
         const subResults = await this.getFiles(dirPath, entry.name);
         return subResults.map(file => path.join(entry.name, file));
       }
-      return entry.name === '.gitkeep' ? null : entry.name;
+      if (entry.name === '.gitkeep') {
+        const relative = path.join(dirPath, entry.name).split(path.sep).slice(1).join('/');
+        if (!isResourceFolderMarker(relative)) return null;
+      }
+      return entry.name;
     });
     const results = await Promise.all(filePromises);
     return results.flat().filter(Boolean);

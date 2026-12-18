@@ -2,6 +2,7 @@ const fs = require('fs').promises;
 const path = require('path');
 const Local = require('./Local');
 const { decodePath } = require('../lib/utils');
+const {isResourceFolderMarker} = require('../lib/resource-content');
 const { isConfigPath, toLogicalPath, parseConfig, stringifyConfig, canonicalJson } = require('../lib/config-codec');
 
 // Managers keep using server-shaped *.json paths; only this adapter knows source extensions.
@@ -65,8 +66,9 @@ class SourceLocal extends Local {
       try { entries = await fs.readdir(directory, { withFileTypes: true }); }
       catch (error) { if (error.code === 'ENOENT') return; throw error; }
       for (const entry of entries) {
-        if (entry.name === '.gitkeep' || entry.name === '.bi-build.json' || entry.name === '_sources.json') continue;
         const relative = prefix + entry.name;
+        if (entry.name === '.bi-build.json' || entry.name === '_sources.json') continue;
+        if (entry.name === '.gitkeep' && !isResourceFolderMarker(relative)) continue;
         if (entry.isSymbolicLink()) throw new Error(`Symlinks are not supported in source trees: ${relative}`);
         if (entry.isDirectory()) { await visit(path.join(directory, entry.name), relative + '/'); continue; }
         const logical = toLogicalPath(path.relative(this.BASE_DIR, path.join(root, relative))).slice(path.relative(this.BASE_DIR, root).length + (root === this.BASE_DIR ? 0 : 1));
