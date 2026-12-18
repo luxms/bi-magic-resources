@@ -1,8 +1,15 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
-const Server = require('../platforms/Server');
-const auth = require('../lib/auth');
+const Server = require('../../platforms/Server');
+const auth = require('../../lib/auth');
+
+test('server inventory includes nested markers and compares metadata-only resources as empty', async () => {
+  const server = new Server();
+  server.getFiles = async () => ['.gitkeep', 'a/b/.gitkeep', 'a/.gitkeep.txt', 'empty.txt'].map(alt_id => ({alt_id, content_length: 0, content_hash: null}));
+  assert.deepEqual(await server.resources.enumerate('ds_test'), ['/ds_test/a/.gitkeep.txt', '/ds_test/a/b/.gitkeep', '/ds_test/empty.txt']);
+  assert.equal(server.resources.getContentHash('/ds_test/a/b/.gitkeep'), 'd41d8cd98f00b204e9800998ecf8427e');
+});
 
 test('empty resources create without raw upload and truncate in place on legacy server', async t => {
   const records = new Map();

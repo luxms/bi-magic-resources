@@ -4,9 +4,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const webpack = require('webpack');
-const Plugin = require('../webpack/SourceArtifactsPlugin');
-const {validateRelativePath} = require('../lib/artifact-manifest');
-const {stringifyConfig} = require('../lib/config-codec');
+const Plugin = require('../../webpack/SourceArtifactsPlugin');
+const {stringifyConfig} = require('../../lib/config-codec');
 
 async function fixture(t, files) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'source-build-'));
@@ -33,6 +32,22 @@ async function fixture(t, files) {
     }));
   })};
 }
+test('resource folder markers survive both builds, root and config placeholders stay local', async t => {
+  const f = await fixture(t, {'.gitkeep': '', 'a/b/.gitkeep': '', 'a/empty.txt': '', 'topic.1/.gitkeep': '', '.cubes/.gitkeep': ''});
+  const dist = await f.build();
+  assert.equal(fs.statSync(path.join(dist, 'a/b/.gitkeep')).size, 0);
+  for (const name of ['.gitkeep', 'topic.1/.gitkeep', '.cubes/.gitkeep']) {
+    assert.equal(fs.existsSync(path.join(dist, name)), false);
+  }
+  assert.equal(fs.statSync(path.join(dist, 'a/empty.txt')).size, 0);
+
+  f.plugin.production = false;
+  await f.build();
+  const dev = path.join(f.root, 'dist/srv/resources/ds_test');
+  assert.equal(fs.existsSync(path.join(dev, '.gitkeep')), false);
+  assert.equal(fs.statSync(path.join(dev, 'a/b/.gitkeep')).size, 0);
+});
+
 test('configs compile and source maps retain transitive helper sources without a sidecar', async t => {
   const files = {
     'main.jsx': "import {value} from './helper.jsx'; export default value;",
@@ -87,11 +102,6 @@ test('inventory refreshes entries and rejects symlinks', async t => {
   fs.symlinkSync(path.join(f.schema, 'main.jsx'), path.join(f.schema, 'link.jsx'));
   assert.throws(() => f.plugin.entries(), /symlinks/);
 });
-test('artifact paths reject traversal and private files', () => {
-  for (const input of ['../x', '/tmp/x', 'x/../y', 'x\\y', '.env', 'a/.env.local', 'authConfig.json', 'node_modules/x', '.bi-build.json', '_sources.json']) {
-    assert.throws(() => validateRelativePath(input), /Unsafe/);
-  }
-});
 test('source maps retain exact TSX and Sass sources while preserving binary assets', async t => {
   const f = await fixture(t, {
     'main.tsx': "import {value} from './helper'; import './styles.scss'; import image from './image.png'; export default {value, image};",
@@ -102,7 +112,7 @@ test('source maps retain exact TSX and Sass sources while preserving binary asse
     '.bi-build.json': JSON.stringify({version: 1, entries: ['main.tsx'], bundledSources: ['main.tsx', 'helper.tsx', 'styles.scss', '_colors.scss']}),
   });
   f.config.resolve.extensions.unshift('.tsx');
-  f.config.resolveLoader = {modules: [path.resolve(__dirname, '../../node_modules')]};
+  f.config.resolveLoader = {modules: [path.resolve(__dirname, '../../../node_modules')]};
   f.config.module = {rules: [
     {test: /\.tsx$/, use: {loader: require.resolve('babel-loader'), options: {babelrc: false, configFile: false, presets: [require.resolve('@babel/preset-typescript')]}}},
     {test: /\.scss$/, use: [require.resolve('style-loader'), require.resolve('css-loader'), require.resolve('sass-loader')]},

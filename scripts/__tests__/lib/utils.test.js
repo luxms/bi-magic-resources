@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { splitResource, encodePath, decodePath } = require('../lib/utils');
+const { splitResource, encodePath, decodePath } = require('../../lib/utils');
 
 test('splitResource decodes resource names and rejects invalid identifiers', () => {
   assert.deepEqual(

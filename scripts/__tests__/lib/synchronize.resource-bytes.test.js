@@ -7,11 +7,11 @@ const http = require('node:http');
 const {createHash} = require('node:crypto');
 const Confirm = require('prompt-confirm');
 const {SingleBar} = require('cli-progress');
-const Local = require('../platforms/Local');
-const Server = require('../platforms/Server');
-const auth = require('../lib/auth');
-const config = require('../lib/config');
-const synchronize = require('../lib/synchronize');
+const Local = require('../../platforms/Local');
+const Server = require('../../platforms/Server');
+const auth = require('../../lib/auth');
+const config = require('../../lib/config');
+const synchronize = require('../../lib/synchronize');
 
 test('resource download and upload preserve JSON/YAML bytes without parsing or renaming', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'bi-resource-bytes-'));
@@ -21,6 +21,7 @@ test('resource download and upload preserve JSON/YAML bytes without parsing or r
     ['data.json5', Buffer.from('// opaque resource\n{broken')],
     ['data.yaml', Buffer.from('not: [valid yaml')],
     ['empty.txt', Buffer.alloc(0)],
+    ['images/empty/.gitkeep', Buffer.alloc(0)],
     ['topic.notes/data.json5', Buffer.from('ordinary resource')],
     ['числа.json', Buffer.from('{"value": 1}')],
   ]);
@@ -33,7 +34,8 @@ test('resource download and upload preserve JSON/YAML bytes without parsing or r
     if (url === '/api/db/adm.datasets') return json([{schema_name: 'ds_test'}]);
     if (url === '/api/db/ds_test.resources') return json(names.map((alt_id, i) => ({
       alt_id, id: i + 1,
-      ...(includeHashes ? {content_hash: createHash('md5').update(files.get(alt_id)).digest('hex')} : {}),
+      content_length: files.get(alt_id).length,
+      ...(includeHashes ? {content_hash: files.get(alt_id).length ? createHash('md5').update(files.get(alt_id)).digest('hex') : null} : {}),
     })));
     if (url.startsWith('/api/db/ds_test.resources/.filter')) {
       const name = /alt_id='([^']+)'/.exec(url)?.[1];

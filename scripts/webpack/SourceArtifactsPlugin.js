@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const {normalizeResourceContent} = require('../lib/resource-content');
+const {normalizeResourceContent, isResourceFolderMarker} = require('../lib/resource-content');
 const {isConfigPath, toLogicalPath, parseConfig} = require('../lib/config-codec');
 const {SOURCE_PACKAGE, BUILD_METADATA, VERSION, validateRelativePath} = require('../lib/artifact-manifest');
 
@@ -164,7 +164,8 @@ class SourceArtifactsPlugin {
           }
           const emitted = new Set();
           for (const file of item.files) {
-            if (file === SOURCE_PACKAGE || file === BUILD_METADATA || file === '.gitkeep' || /(^|\/)\.gitkeep$/.test(file)) continue;
+            if (file === SOURCE_PACKAGE || file === BUILD_METADATA) continue;
+            if (path.posix.basename(file) === '.gitkeep' && !isResourceFolderMarker(file)) continue;
             validateRelativePath(file);
             const absolute = path.join(item.root, file);
             if (isConfigPath(file)) {

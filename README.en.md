@@ -125,6 +125,8 @@ The steps below describe a basic workflow, from updating the project to validati
 
 ### Synchronization and conflicts
 
+To sync an empty resource folder, create an empty `.gitkeep` file inside it, for example `src/ds_my_project/images/.gitkeep`. Run `yarn push` to upload the file to the server. Running `yarn pull` restores both the folder and the file. The UI hides the marker. Files named `.gitkeep` at the schema root or inside `.cubes` or `topic.<number>` directories stay local.
+
 Use these flags to control synchronization:
 
 | Flag | Purpose |

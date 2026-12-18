@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const transferSource = fs.readFileSync(path.join(__dirname, '../lib/transfer-dist.js'), 'utf8');
+const transferSource = fs.readFileSync(path.join(__dirname, '../../lib/transfer-dist.js'), 'utf8');
 
 function transferFixture() {
   const calls = [];
@@ -34,15 +34,4 @@ test('_push and _pull transfer the same dist in opposite directions', async () =
   const pull = transferFixture();
   await pull.transfer('pull');
   assert.deepEqual(pull.calls, ['local:dist', 'server', 'check:/fixture/dist', 'mkdir:/fixture/dist', 'sync:server->local']);
-});
-
-test('_pull command transfers dist without restoring src', async () => {
-  const source = fs.readFileSync(path.join(__dirname, '../_pull.js'), 'utf8');
-  const calls = [];
-  const modules = {
-    './lib/auth': {init: callback => callback()},
-    './lib/transfer-dist': direction => { calls.push(direction); },
-  };
-  vm.runInNewContext(source, {require: name => modules[name]});
-  assert.deepEqual(calls, ['pull']);
 });

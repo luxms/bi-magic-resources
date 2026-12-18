@@ -8,7 +8,7 @@
     "_pull": "node scripts/_pull.js",
     "push": "yon build && yon _push",
     "start": "node scripts/start.js",
-    "test:scripts": "node --test scripts/__tests__/*.test.js",
+    "test:scripts": "node --test \"scripts/__tests__/**/*.test.js\"",
     "test": "node --test",
     "build": "rimraf dist && webpack --env build",
     "_push": "node scripts/push.js",

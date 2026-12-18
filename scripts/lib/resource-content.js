@@ -124,4 +124,16 @@ function equalContentBytes(left, right) {
   return Buffer.from(left).equals(Buffer.from(right));
 }
 
-module.exports = {normalizeLineEndings, normalizeSourceMap, normalizeResourceContent, equalContentBytes};
+/**
+ * Проверяет, нужно ли синхронизировать .gitkeep как маркер папки ресурсов.
+ * В корне схемы и в каталогах конфигурации .cubes и topic.<номер>
+ * файлы .gitkeep остаются локальными.
+ *
+ * @param {string} relative Путь относительно схемы с разделителем /, например images/icons/.gitkeep.
+ * @returns {boolean} true для маркера вложенной папки ресурсов.
+ */
+function isResourceFolderMarker(relative) {
+  return relative.endsWith('/.gitkeep') && !/^(?:\.cubes|topic\.\d+)\//.test(relative);
+}
+
+module.exports = {normalizeLineEndings, normalizeSourceMap, normalizeResourceContent, equalContentBytes, isResourceFolderMarker};
