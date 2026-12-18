@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { localWriteGuard, isProtectedWrite } = require('../server/middlewares/local-write-guard');
+const { localWriteGuard, isProtectedWrite } = require('../../../server/middlewares/local-write-guard');
 
 for (const table of ['dashboard_topics', 'dashboards', 'dashlets', 'cubes', 'dimensions', 'resources']) {
   test(`blocks escaped writes to ${table} for any schema and mutation method`, () => {
@@ -62,7 +62,7 @@ test('disabled blocks proxy mutations and next_id to an upstream HTTP server ind
   const http = require('node:http');
   const express = require('express');
   const {createProxyMiddleware} = require('http-proxy-middleware');
-  const {createLocalWriteGuard} = require('../server/middlewares/local-write-guard');
+  const {createLocalWriteGuard} = require('../../../server/middlewares/local-write-guard');
   const listen = server => new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const close = server => new Promise(resolve => server.close(resolve));
   const received = [];

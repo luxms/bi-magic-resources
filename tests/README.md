@@ -19,6 +19,12 @@ webpack-сборку и не загружается на BI-сервер.
 импортировать код из `../src/...`; настройка TypeScript, JSX, DOM и externals
 зависит от выбранного runner и визуализации.
 
-Проверки pull/build/dev-сервера находятся отдельно в `scripts/__tests__` и
-запускаются отдельно командой `yarn test:scripts` (или вместе с остальными через `yarn test`). Они нужны при изменении
-инфраструктуры; запускать их при разработке визуализаций не требуется.
+## Тесты инфраструктуры
+
+Каталоги в `scripts/__tests__` повторяют структуру `scripts`. Например, тесты
+`scripts/managers/ResourceManager.js` находятся в `scripts/__tests__/managers/ResourceManager.test.js`.
+Если у модуля несколько наборов проверок, после его имени указывайте сценарий,
+как в `start.resource-index.test.js`. Общую подготовку данных выносите в `*.fixture.js`.
+
+Запустить один файл можно командой `node --test scripts/__tests__/managers/ResourceManager.test.js`.
+Команда `yarn test:scripts` запускает все тесты инфраструктуры, а `yarn test` включает и тесты визуализаций.

@@ -1,8 +1,8 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const {createHash} = require('node:crypto');
-const config = require('../lib/config');
-const synchronize = require('../lib/synchronize');
+const config = require('../../lib/config');
+const synchronize = require('../../lib/synchronize');
 const {Spinner} = require('cli-spinner');
 const {SingleBar} = require('cli-progress');
 

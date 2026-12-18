@@ -7,11 +7,11 @@ const http = require('node:http');
 const {createHash} = require('node:crypto');
 const Confirm = require('prompt-confirm');
 const {SingleBar} = require('cli-progress');
-const Local = require('../platforms/Local');
-const Server = require('../platforms/Server');
-const auth = require('../lib/auth');
-const config = require('../lib/config');
-const synchronize = require('../lib/synchronize');
+const Local = require('../../platforms/Local');
+const Server = require('../../platforms/Server');
+const auth = require('../../lib/auth');
+const config = require('../../lib/config');
+const synchronize = require('../../lib/synchronize');
 
 test('resource download and upload preserve JSON/YAML bytes without parsing or renaming', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'bi-resource-bytes-'));

@@ -4,10 +4,10 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const webpack = require('webpack');
-const SourceArtifactsPlugin = require('../webpack/SourceArtifactsPlugin');
-const createConfig = require('../../webpack.config');
+const SourceArtifactsPlugin = require('../../webpack/SourceArtifactsPlugin');
+const createConfig = require('../../../webpack.config');
 
-const repo = path.resolve(__dirname, '../..');
+const repo = path.resolve(__dirname, '../../..');
 const fixtures = {
   'Probe.tsx': 'import React from "react";\nimport "./style.scss";\nimport "./plain.css";\nimport icon from "./icon.svg";\nimport woff from "./font.woff";\nimport woff2 from "./font.woff2";\nimport ttf from "./font.ttf";\nimport eot from "./font.eot";\n// comment\nexport default () => <img src={icon} data-fonts={[woff, woff2, ttf, eot].join(",")} />;\n',
   'plain.js': 'const first = 1;\nconst second = 2;\n',

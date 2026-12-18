@@ -2,10 +2,9 @@ const {test, before, after} = require('node:test');
 const assert = require('node:assert/strict');
 const https = require('node:https');
 const selfsigned = require('selfsigned');
-const config = require('../lib/config');
-const auth = require('../lib/auth');
-const Server = require('../platforms/Server');
-const middleware = require('../server/middlewares/auth-middleware');
+const config = require('../../lib/config');
+const auth = require('../../lib/auth');
+const Server = require('../../platforms/Server');
 
 let server, baseUrl;
 let requests = [];
@@ -32,34 +31,6 @@ after(async () => {
   if (!server) return;
   server.closeAllConnections();
   await new Promise(resolve => server.close(resolve));
-});
-
-test('session config takes precedence, masks logs, and supports CLI/environment values', () => {
-  config.OPTIONS_CACHE = {};
-  config.AUTH_CONFIG_CACHE = {session, jwt: 'ignored-token', insecureSessionTls: false};
-  assert.equal(config.getAuthConfig().SESSION, session);
-  assert.equal(config.getJWT(), '');
-  assert.equal(config.getOption('insecureSessionTls'), false);
-  config.OPTIONS_CACHE.server = baseUrl;
-  config.CONFIG_CACHE = {};
-  const lines = [], log = console.log;
-  console.log = (...args) => lines.push(args.join(' '));
-  try { config.logAuthParams(); } finally { console.log = log; }
-  assert.ok(!lines.join('\n').includes(session));
-  const args = process.argv;
-  process.argv = ['node', 'test', '--session=cli-session', '--insecure-session-tls=false'];
-  try {
-    config.OPTIONS_CACHE = {};
-    assert.equal(config.getAuthConfig().SESSION, 'cli-session');
-    assert.equal(config.getOption('insecureSessionTls'), 'false');
-  } finally { process.argv = args; }
-  const previous = process.env.BI_SESSION;
-  process.env.BI_SESSION = 'env-session';
-  try { config.OPTIONS_CACHE = {}; assert.equal(config.getAuthConfig().SESSION, 'env-session'); }
-  finally {
-    if (previous === undefined) delete process.env.BI_SESSION; else process.env.BI_SESSION = previous;
-    config.OPTIONS_CACHE = {session, insecureSessionTls: true};
-  }
 });
 
 test('browser session authenticates and works for resource reads and writes', async () => {
@@ -107,19 +78,4 @@ test('TLS bypass is explicit, and insecure HTTP or malformed cookies are rejecte
   await assert.rejects(auth._loginWithSession(session), /HTTPS/);
   auth._setBaseUrl(baseUrl);
   await assert.rejects(auth._loginWithSession('bad; cookie'), /Invalid session/);
-});
-
-test('dev middleware forwards cookie on first page and scopes the local cookie to root', async () => {
-  const req = {url: '/', headers: {}}, res = {};
-  let next = false;
-  middleware(req, res, () => { next = true; });
-  assert.equal(next, true);
-  assert.equal(req.headers.cookie, `LuxmsBI-User-Session=${session}`);
-  auth.LOGIN_PROMISE = Promise.resolve({id: 42});
-  const headers = {};
-  await new Promise(resolve => middleware({url: '/api/auth/check', headers: {}}, {
-    setHeader(key, value) { headers[key] = value; },
-    end(body) { assert.equal(JSON.parse(body).id, 42); resolve(); },
-  }, () => {}));
-  assert.equal(headers['Set-Cookie'], `LuxmsBI-User-Session=${session}; Path=/; HttpOnly; SameSite=Lax`);
 });

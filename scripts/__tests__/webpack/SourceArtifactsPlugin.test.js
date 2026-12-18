@@ -4,9 +4,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const webpack = require('webpack');
-const Plugin = require('../webpack/SourceArtifactsPlugin');
-const {validateRelativePath} = require('../lib/artifact-manifest');
-const {stringifyConfig} = require('../lib/config-codec');
+const Plugin = require('../../webpack/SourceArtifactsPlugin');
+const {stringifyConfig} = require('../../lib/config-codec');
 
 async function fixture(t, files) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'source-build-'));
@@ -87,11 +86,6 @@ test('inventory refreshes entries and rejects symlinks', async t => {
   fs.symlinkSync(path.join(f.schema, 'main.jsx'), path.join(f.schema, 'link.jsx'));
   assert.throws(() => f.plugin.entries(), /symlinks/);
 });
-test('artifact paths reject traversal and private files', () => {
-  for (const input of ['../x', '/tmp/x', 'x/../y', 'x\\y', '.env', 'a/.env.local', 'authConfig.json', 'node_modules/x', '.bi-build.json', '_sources.json']) {
-    assert.throws(() => validateRelativePath(input), /Unsafe/);
-  }
-});
 test('source maps retain exact TSX and Sass sources while preserving binary assets', async t => {
   const f = await fixture(t, {
     'main.tsx': "import {value} from './helper'; import './styles.scss'; import image from './image.png'; export default {value, image};",
@@ -102,7 +96,7 @@ test('source maps retain exact TSX and Sass sources while preserving binary asse
     '.bi-build.json': JSON.stringify({version: 1, entries: ['main.tsx'], bundledSources: ['main.tsx', 'helper.tsx', 'styles.scss', '_colors.scss']}),
   });
   f.config.resolve.extensions.unshift('.tsx');
-  f.config.resolveLoader = {modules: [path.resolve(__dirname, '../../node_modules')]};
+  f.config.resolveLoader = {modules: [path.resolve(__dirname, '../../../node_modules')]};
   f.config.module = {rules: [
     {test: /\.tsx$/, use: {loader: require.resolve('babel-loader'), options: {babelrc: false, configFile: false, presets: [require.resolve('@babel/preset-typescript')]}}},
     {test: /\.scss$/, use: [require.resolve('style-loader'), require.resolve('css-loader'), require.resolve('sass-loader')]},

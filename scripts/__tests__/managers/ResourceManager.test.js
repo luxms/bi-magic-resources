@@ -1,8 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
-const Server = require('../platforms/Server');
-const auth = require('../lib/auth');
+const Server = require('../../platforms/Server');
+const auth = require('../../lib/auth');
 
 test('empty resources create without raw upload and truncate in place on legacy server', async t => {
   const records = new Map();

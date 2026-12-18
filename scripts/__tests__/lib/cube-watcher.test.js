@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseCubePath, makeCubeRtMessages, createCubeChangeTracker } = require('../lib/cube-watcher');
+const { parseCubePath, makeCubeRtMessages, createCubeChangeTracker } = require('../../lib/cube-watcher');
 
 const file = 'ds_test/.cubes/source.sales.json5';
 const parsed = parseCubePath(file);

@@ -4,8 +4,8 @@ const fs = require('node:fs').promises;
 const path = require('node:path');
 const os = require('node:os');
 const http = require('node:http');
-const SourceLocal = require('../platforms/SourceLocal');
-const {createResourceMiddleware} = require('../server/middlewares/resource-middleware');
+const SourceLocal = require('../../../platforms/SourceLocal');
+const {createResourceMiddleware} = require('../../../server/middlewares/resource-middleware');
 
 async function fixture(t) {
   const project = await fs.mkdtemp(path.join(os.tmpdir(), 'resource-http-'));

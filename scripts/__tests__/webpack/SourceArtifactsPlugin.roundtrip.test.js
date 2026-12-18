@@ -4,9 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const webpack = require('webpack');
-const Plugin = require('../webpack/SourceArtifactsPlugin');
-const {restore} = require('../lib/restore');
-const {parseConfig, isConfigPath, toLogicalPath} = require('../lib/config-codec');
+const Plugin = require('../../webpack/SourceArtifactsPlugin');
+const {restore} = require('../../lib/restore');
+const {parseConfig, isConfigPath, toLogicalPath} = require('../../lib/config-codec');
 
 function put(root, name, content) {
   fs.mkdirSync(path.dirname(path.join(root, name)), {recursive: true});
@@ -34,7 +34,7 @@ function build(root) {
 }
 async function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'source-roundtrip-'));
-  fs.symlinkSync(path.resolve(__dirname, '../../node_modules'), path.join(root, 'node_modules'), 'dir');
+  fs.symlinkSync(path.resolve(__dirname, '../../../node_modules'), path.join(root, 'node_modules'), 'dir');
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   const original = {
     'main.tsx': "import {value} from './helper'; import './styles.scss'; import image from './image.png'; export default {value, image};",
@@ -105,7 +105,7 @@ test('repeat pull keeps local comments and changes; partial categories do not im
 test('legacy project upgrade keeps existing JSON paths and bytes, supports edits and protects pull conflicts', async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'legacy-config-upgrade-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
-  const SourceLocal = require('../platforms/SourceLocal');
+  const SourceLocal = require('../../platforms/SourceLocal');
   const configs = {
     'topic.1/index.json': {title: 'Legacy topic'},
     'topic.1/dashboard.2/index.json': {title: 'Legacy dashboard', topic_id: 1, config: {}},
